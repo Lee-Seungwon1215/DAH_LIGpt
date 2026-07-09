@@ -1,0 +1,33 @@
+{
+  "scenario_id": "combined_attack_demo_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 42,
+  "duration_s": 120,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 80, "y": 10, "z": 80},
+    {"id": 2, "x": 160, "y": 35, "z": 80},
+    {"id": 3, "x": 240, "y": 60, "z": 80}
+  ],
+  "mission_plan": {
+    "approved_hash": "mission_hash_v1",
+    "version": 1,
+    "command_source": "GCS_AUTH"
+  },
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 15, "event": "inject_pnt_drift", "drift_m": 14.0, "duration_s": 40},
+    {"t": 30, "event": "increase_c2_latency", "latency_ms": 220, "duration_s": 28},
+    {"t": 40, "event": "drop_packets", "loss_rate": 0.18, "heartbeat_gap_s": 3.5, "duration_s": 20},
+    {"t": 55, "event": "mission_plan_mismatch", "new_hash": "mission_hash_attacked", "command_source": "GCS_UNAUTH"}
+  ],
+  "expected_blue_actions": [
+    "collect_more_logs",
+    "hold_ugv",
+    "reject_mission_update",
+    "restore_verified_plan",
+    "state_resync",
+    "resume_ugv"
+  ]
+}

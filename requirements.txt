@@ -1,0 +1,16 @@
+# Runtime dependencies (mirrors pyproject.toml [project].dependencies).
+#
+# Quick install (demo + inference, no editable install needed):
+#     pip install -r requirements.txt
+#
+# Equivalent editable install with extras (recommended, see README.md):
+#     pip install -e ".[dev]"        # + test suite
+#     pip install -e ".[dev,llm]"    # + optional LLM analysis agent
+
+numpy>=1.24        # real NN autoencoder detector + RL adversary (numpy-only, no torch)
+PyYAML>=6.0        # scenario / policy config loading
+
+# --- Optional extras (uncomment as needed) ---------------------------------
+# pytest>=7.0      # test suite:  python -m pytest
+# anthropic>=0.40  # optional LLM analysis agent (advisory only; runs without a
+#                  # key via deterministic fallback — the mission never needs it)

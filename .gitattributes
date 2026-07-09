@@ -1,0 +1,7 @@
+# Normalize line endings to LF across platforms for reproducible checkouts.
+* text=auto eol=lf
+
+# Treat model weights and data as text (they are JSON / CSV).
+*.json text
+*.jsonl text
+*.csv text

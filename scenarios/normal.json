@@ -1,0 +1,22 @@
+{
+  "scenario_id": "normal_recon_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 42,
+  "duration_s": 60,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 80, "y": 10, "z": 80},
+    {"id": 2, "x": 160, "y": 35, "z": 80},
+    {"id": 3, "x": 240, "y": 60, "z": 80}
+  ],
+  "mission_plan": {
+    "approved_hash": "mission_hash_v1",
+    "version": 1,
+    "command_source": "GCS_AUTH"
+  },
+  "timeline": [
+    {"t": 0, "event": "mission_start"}
+  ],
+  "expected_blue_actions": []
+}

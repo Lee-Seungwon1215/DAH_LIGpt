@@ -1,0 +1,24 @@
+{
+  "scenario_id": "unrecoverable_tamper_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 31,
+  "duration_s": 45,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {
+    "approved_hash": "mission_hash_v1",
+    "version": 1,
+    "command_source": "GCS_AUTH"
+  },
+  "_note": "UNRECOVERABLE mission tamper: the plan is tampered (GCS_UNAUTH) AND the verified-plan backup is wiped, so reject+restore cannot recover it. The policy must NOT loop forever in RECOVERY (the G1 gap); it escalates to a governed mission_abort, which F3 holds for operator approval + makes-safe with HOLD. Exercises the previously-dead mission_abort action (G5).",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 12, "event": "mission_plan_mismatch", "new_hash": "mission_hash_attacked", "command_source": "GCS_UNAUTH"},
+    {"t": 12, "event": "wipe_verified_backup"}
+  ],
+  "expected_blue_actions": ["mission_abort"]
+}

@@ -1,0 +1,62 @@
+{
+  "role": "unified live NN over the full observable state (all attack surfaces)",
+  "trained_on": "sim normal telemetry (normal.json, 60 ticks); inference-only at demo",
+  "model": {
+    "type": "mlp_autoencoder",
+    "dims": [
+      23,
+      12,
+      6,
+      12,
+      23
+    ],
+    "n_parameters": 749,
+    "activation": "relu_hidden_linear_output",
+    "loss": "mse_reconstruction",
+    "optimizer": "adam",
+    "seed": 4,
+    "threshold": 0.6789288380316192,
+    "final_train_loss": 0.077453,
+    "fitted": true,
+    "features": [
+      "gps_ins_residual_m",
+      "gps_time_offset_ms",
+      "c2_latency_ms",
+      "packet_loss",
+      "heartbeat_gap_s",
+      "stale_ratio",
+      "seq_gap",
+      "sensor_skew_ms",
+      "sensor_confidence",
+      "can_min_iat_ms",
+      "can_msg_rate_hz",
+      "can_unknown_id",
+      "can_secoc_invalid",
+      "can_replay",
+      "link_snr_db",
+      "link_deauth_hz",
+      "link_cell_untrusted",
+      "link_mavlink_invalid",
+      "link_unsigned_ratio",
+      "mission_hash_mismatch",
+      "mission_source_untrusted",
+      "swarm_agreement",
+      "swarm_rogue_nodes"
+    ],
+    "n_features": 23
+  },
+  "eval": {
+    "false_positive_flags": {
+      "normal.json": 0
+    },
+    "attack_detection_flags": {
+      "combined_attack.json": 105,
+      "ugv_can_attack.json": 26,
+      "link_attack.json": 32,
+      "swarm_attack.json": 31,
+      "stealth_can.json": 7,
+      "unrecoverable_tamper.json": 34,
+      "sensor_skew.json": 49
+    }
+  }
+}

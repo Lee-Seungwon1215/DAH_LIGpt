@@ -1,0 +1,133 @@
+# Ticket 6 (+F3) -- action allowlist. An action may only execute if it is listed here
+# AND its `require` predicates hold; otherwise the engine auto-selects `fallback`.
+# Authority is split by REVERSIBILITY (DoD 'Governable' principle):
+#   * low/medium-risk, reversible actions  -> executed autonomously (AUTO_POLICY).
+#   * high-risk / irreversible actions (requires_approval: true) -> NOT auto-executed;
+#     the DefenseAgent holds them for operator approval (human-on-the-loop) and
+#     makes-safe with a reversible HOLD meanwhile.
+# This is a governability best-practice, not a legal mandate: binding human-control
+# norms (DoDD 3000.09) govern *lethal* force, not non-lethal cyber detect/block/recover.
+
+runtime:
+  autonomy: reversible_actions_auto
+  operator_role: approves_high_risk        # human-on-the-loop for irreversible actions
+  high_risk_requires_approval: true
+
+actions:
+  collect_more_logs:
+    risk_level: low
+    auto_execute: true
+    fallback: collect_more_logs
+
+  discard_stale_messages:
+    risk_level: low
+    auto_execute: true
+    fallback: collect_more_logs
+
+  hold_ugv:
+    risk_level: low
+    auto_execute: true
+    fallback: collect_more_logs
+    require:
+      any:
+        - pnt_trust_below: 75
+        - c2_resilience_below: 70
+        - route_integrity_below: 80
+        - mission_risk_at_least: 45
+
+  reject_mission_update:
+    risk_level: low
+    auto_execute: true
+    fallback: hold_ugv
+    require:
+      any:
+        - mission_hash_mismatch: true
+        - command_source_untrusted: true
+        - waypoint_geofence_violation_predicted: true
+
+  restore_verified_plan:
+    risk_level: medium
+    auto_execute: true
+    fallback: hold_ugv
+    require:
+      all:
+        - route_integrity_below: 60
+        - last_verified_plan_available: true
+        - current_plan_hash_invalid: true
+
+  state_resync:
+    risk_level: medium
+    auto_execute: true
+    fallback: discard_stale_messages
+    require:
+      any:
+        - c2_resilience_below: 75
+        - heartbeat_recovered: true
+
+  switch_degraded_mode:
+    risk_level: medium
+    auto_execute: true
+    fallback: hold_ugv
+    require:
+      all:
+        - mission_risk_at_least: 60
+        - route_integrity_at_least: 60
+
+  safe_return:
+    risk_level: high
+    requires_approval: true        # F3: irreversible -> human-on-the-loop
+    auto_execute: false
+    fallback: switch_degraded_mode
+    require:
+      all:
+        - mission_risk_at_least: 85
+        - evidence_count_at_least: 3
+        - safer_than_continuation: true
+
+  mission_abort:
+    risk_level: high
+    requires_approval: true        # F3: irreversible -> human-on-the-loop
+    auto_execute: false
+    fallback: safe_return
+    require:                        # satisfiable ONLY for an unrecoverable tamper
+      all:
+        - route_integrity_below: 40
+        - mission_risk_at_least: 70
+        - last_verified_plan_available: false
+        - evidence_count_at_least: 2
+
+  isolate_can_segment:            # S1 CAN response (reversible)
+    risk_level: medium
+    auto_execute: true
+    fallback: hold_ugv
+    require:
+      any:
+        - bus_integrity_below: 80
+
+  switch_frequency:               # S3 RF jamming / WiFi takeover response (reversible)
+    risk_level: low
+    auto_execute: true
+    fallback: collect_more_logs
+    require:
+      any:
+        - link_security_below: 80
+
+  isolate_swarm_node:             # S3 swarm BFT response (reversible)
+    risk_level: medium
+    auto_execute: true
+    fallback: collect_more_logs
+    require:
+      any:
+        - swarm_integrity_below: 80
+
+  resume_ugv:
+    risk_level: medium
+    auto_execute: true
+    fallback: state_resync
+    require:
+      all:
+        - stable_window_seconds_at_least: 15
+        - pnt_trust_at_least: 85
+        - c2_resilience_at_least: 85
+        - route_integrity_at_least: 95
+        - current_plan_hash_verified: true

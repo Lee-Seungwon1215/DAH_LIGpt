@@ -1,0 +1,27 @@
+{
+  "type": "tabular_q_learning_red",
+  "states": 32,
+  "actions": 15,
+  "channels": [
+    "pnt",
+    "c2",
+    "can",
+    "link",
+    "sensor"
+  ],
+  "intensities": [
+    0.4,
+    0.7,
+    1.0
+  ],
+  "reward": "mission_risk - 25*new_rule_detections",
+  "training_return_by_phase": [
+    3496.1,
+    3647.2,
+    3657.0,
+    3604.3,
+    3483.0
+  ],
+  "learned_return": 3748.3,
+  "random_return": 3256.4
+}

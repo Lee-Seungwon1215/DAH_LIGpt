@@ -1,0 +1,42 @@
+{
+  "dataset": "SynCAN (Hanselmann et al., CANet, IEEE Access 2020)",
+  "task": "unsupervised CAN intrusion detection (train normal, detect anomalies)",
+  "model": {
+    "type": "mlp_autoencoder",
+    "dims": [
+      21,
+      16,
+      8,
+      16,
+      21
+    ],
+    "n_parameters": 989,
+    "activation": "relu_hidden_linear_output",
+    "loss": "mse_reconstruction",
+    "optimizer": "adam",
+    "seed": 7,
+    "threshold": 0.6764058050817884,
+    "final_train_loss": 0.120738
+  },
+  "eval": {
+    "normal_holdout_fpr": 0.0055,
+    "test_plateau.csv": {
+      "tpr_recall": 0.4647,
+      "fpr": 0.0096,
+      "precision": 0.9034,
+      "f1": 0.6137,
+      "auc": 0.8338,
+      "n": 80000,
+      "n_attack": 12923
+    },
+    "test_flooding.csv": {
+      "tpr_recall": 0.0417,
+      "fpr": 0.0039,
+      "precision": 0.829,
+      "f1": 0.0794,
+      "auc": 0.7625,
+      "n": 80000,
+      "n_attack": 24991
+    }
+  }
+}

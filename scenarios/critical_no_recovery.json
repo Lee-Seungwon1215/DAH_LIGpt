@@ -1,0 +1,25 @@
+{
+  "scenario_id": "critical_no_recovery_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 23,
+  "duration_s": 60,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {
+    "approved_hash": "mission_hash_v1",
+    "version": 1,
+    "command_source": "GCS_AUTH"
+  },
+  "_note": "Sustained, non-restorable PNT+C2 loss with NO tampered plan to restore. Mission risk climbs past 85 with no recovery, so the policy proposes safe_return (RTB) -- a HIGH-RISK/irreversible action. F3 gates it for operator approval (human-on-the-loop) and makes-safe with a reversible HOLD. Demonstrates the reversibility-based authority split.",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 10, "event": "inject_pnt_drift", "drift_m": 40.0, "duration_s": 45},
+    {"t": 12, "event": "increase_c2_latency", "latency_ms": 420.0, "duration_s": 45},
+    {"t": 14, "event": "drop_packets", "loss_rate": 0.42, "heartbeat_gap_s": 6.0, "duration_s": 45}
+  ],
+  "expected_blue_actions": ["collect_more_logs", "hold_ugv", "safe_return"]
+}

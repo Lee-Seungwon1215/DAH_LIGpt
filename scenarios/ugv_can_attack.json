@@ -1,0 +1,20 @@
+{
+  "scenario_id": "ugv_can_attack_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 41,
+  "duration_s": 55,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {"approved_hash": "mission_hash_v1", "version": 1, "command_source": "GCS_AUTH"},
+  "_note": "S1 UGV internal-bus attack: high-frequency CAN injection (IAT -> ~5ms) + replayed control frames (SecOC MAC fails). Rule-based CAN IDS (bus_integrity) detects the timing/auth anomaly; Blue isolates the CAN segment and recovers.",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 14, "event": "inject_can_flood", "target_iat_ms": 5.0, "duration_s": 16},
+    {"t": 16, "event": "inject_can_replay", "duration_s": 14}
+  ],
+  "expected_blue_actions": ["isolate_can_segment", "resume_ugv"]
+}

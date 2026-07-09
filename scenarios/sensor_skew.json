@@ -1,0 +1,24 @@
+{
+  "scenario_id": "sensor_skew_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 21,
+  "duration_s": 60,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 90, "y": 15, "z": 80},
+    {"id": 2, "x": 180, "y": 45, "z": 80}
+  ],
+  "mission_plan": {
+    "approved_hash": "mission_hash_v1",
+    "version": 1,
+    "command_source": "GCS_AUTH"
+  },
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 10, "event": "inject_pnt_drift", "drift_m": 16.0, "duration_s": 30},
+    {"t": 15, "event": "sensor_timestamp_skew", "skew_ms": 900, "duration_s": 30},
+    {"t": 22, "event": "sensor_confidence_drop", "confidence": 0.45, "duration_s": 25}
+  ],
+  "expected_blue_actions": ["collect_more_logs", "hold_ugv"]
+}

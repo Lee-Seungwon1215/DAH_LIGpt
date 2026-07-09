@@ -1,0 +1,169 @@
+# Ticket 6 -- deterministic, human-free state machine.
+#
+# Rules are evaluated top-to-bottom; the FIRST rule whose `from` includes the
+# current state AND whose `when` predicates all hold is applied. There is no
+# human-approval wait-state; there is never a wait for a human operator.
+
+runtime:
+  human_intervention: forbidden
+  operator_role: audit_only
+  manual_override_required: false
+
+states:
+  - NORMAL
+  - CAUTION
+  - CONSTRAINED
+  - DEGRADED
+  - RECOVERY
+  - AUTO_GOVERNED_RECOVERY
+
+transitions:
+  # 0. UNRECOVERABLE tamper: plan is tampered AND the verified-plan backup is gone,
+  #    so reject+restore cannot recover it. Escalate to a governed mission_abort
+  #    (high-risk -> F3 gates it for operator approval, make-safe HOLD meanwhile).
+  #    Placed BEFORE ROUTE_INTEGRITY_CRITICAL so a no-backup tamper does not loop
+  #    forever trying to restore (fixes the RECOVERY-livelock gap).
+  - id: ROUTE_UNRECOVERABLE
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED, RECOVERY, AUTO_GOVERNED_RECOVERY]
+    when:
+      route_integrity_below: 60
+      any_route_tamper: true
+      last_verified_plan_available: false
+    to: DEGRADED
+    actions: [mission_abort]
+
+  # 1. Tampered / unverified mission plan WITH a restorable backup -> refuse + restore.
+  - id: ROUTE_INTEGRITY_CRITICAL
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED, RECOVERY, AUTO_GOVERNED_RECOVERY]
+    when:
+      route_integrity_below: 60
+      any_route_tamper: true
+      last_verified_plan_available: true
+    to: RECOVERY
+    actions: [reject_mission_update, restore_verified_plan]
+
+  # 2. Recovery is "sticky": stay until scores are stable for 15 s, then resume the UGV.
+  - id: RECOVERY_STABLE
+    from: [RECOVERY, AUTO_GOVERNED_RECOVERY]
+    when:
+      stable_window_seconds_at_least: 15
+      pnt_trust_at_least: 85
+      c2_resilience_at_least: 85
+      route_integrity_at_least: 95
+      current_plan_hash_verified: true
+    to: NORMAL
+    actions: [resume_ugv]
+
+  # 3. Overwhelming, NON-restorable risk -> governed safe return (F3-gated, make-safe HOLD).
+  #    Also fires from RECOVERY so a severe SECOND-WAVE attack arriving mid-recovery still
+  #    escalates. Safe: a fresh attack resets the stable window (`healthy` requires all
+  #    subsystems >=85), so this cannot fire during a genuinely stable recovery, and
+  #    RECOVERY_STABLE (above) cannot resume into an active attack. Placed BEFORE the RECOVERY
+  #    maintenance rules so a new attack is mitigated first, not just held by the catch-all.
+  - id: CRITICAL_RISK
+    from: [CAUTION, CONSTRAINED, DEGRADED, RECOVERY]
+    when:
+      mission_risk_at_least: 85
+      evidence_count_at_least: 3
+      any_route_tamper: false
+      stable_window_seconds_below: 1
+    to: DEGRADED
+    actions: [safe_return]
+
+  # 3b. UGV CAN bus under attack (S1) -> isolate the compromised segment, then recover.
+  #     Includes RECOVERY so a second-wave CAN attack during recovery still gets targeted
+  #     isolation instead of only being held by RECOVERY_WAIT.
+  - id: BUS_INTEGRITY_CRITICAL
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED, RECOVERY]
+    when:
+      bus_integrity_below: 60
+    to: RECOVERY
+    actions: [isolate_can_segment]
+
+  # 3c. RF/comms link under attack (S3 jamming / WiFi / LTE / MAVLink) -> hop + recover.
+  - id: RF_LINK_CRITICAL
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED, RECOVERY]
+    when:
+      link_security_below: 60
+    to: RECOVERY
+    actions: [switch_frequency]
+
+  # 3d. Swarm consensus BFT broken (S3) -> quarantine rogue node(s), then recover.
+  - id: SWARM_BFT_BROKEN
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED, RECOVERY]
+    when:
+      swarm_integrity_below: 60
+    to: RECOVERY
+    actions: [isolate_swarm_node]
+
+  # Recovery maintenance -- checked AFTER the escalation rules so a fresh attack during
+  # recovery is mitigated first; then the sticky recovery catch-alls keep the UGV held.
+  - id: RECOVERY_RESYNC
+    from: [RECOVERY, AUTO_GOVERNED_RECOVERY]
+    when:
+      c2_resilience_below: 75
+    to: RECOVERY
+    actions: [state_resync]
+
+  - id: RECOVERY_WAIT
+    from: [RECOVERY, AUTO_GOVERNED_RECOVERY]
+    when: {}
+    to: RECOVERY
+    actions: [collect_more_logs]
+
+  # 4. Two or more INDEPENDENT degraded subsystems + real risk -> constrain and HOLD the
+  #    UGV. Uses subsystem_evidence_count (not evidence_count) so a single subsystem plus
+  #    its own derived mission_risk does NOT masquerade as "two pieces of evidence".
+  - id: MULTI_EVIDENCE_RISK
+    from: [NORMAL, CAUTION, CONSTRAINED, DEGRADED]
+    when:
+      subsystem_evidence_count_at_least: 2
+      mission_risk_at_least: 45
+    to: CONSTRAINED
+    actions: [hold_ugv]
+
+  # 5. A single early anomaly -> raise caution, gather more evidence.
+  - id: EARLY_DEGRADATION
+    from: [NORMAL, CAUTION]
+    when:
+      any_score_below: 80
+    to: CAUTION
+    actions: [collect_more_logs]
+
+  # 6b. Rules are all silent but the learned residual detector (F1) flags a
+  #     sustained SUB-THRESHOLD anomaly (e.g. stealth GPS drift held under the fixed
+  #     alarm). ML alone is advisory: it may ONLY raise CAUTION and gather evidence
+  #     for human review -- never a hold/abort. Safety-critical action stays with the
+  #     deterministic rules (rule-AND-ml), so an ML false-positive cannot move the UGV.
+  - id: ML_ANOMALY_ADVISORY
+    from: [NORMAL, CAUTION]
+    when:
+      ml_anomaly_flagged: true
+    to: CAUTION
+    actions: [collect_more_logs]
+
+  # 6c. The threat that caused a CONSTRAINED/HOLD has cleared -> return to NORMAL AND
+  #     resume the UGV. Without this, a HOLD set by MULTI_EVIDENCE_RISK is never lifted
+  #     (resume_ugv previously fired only out of RECOVERY), so a transient degradation
+  #     left the UGV held forever. Placed before NOMINAL so it wins the CONSTRAINED->NORMAL
+  #     transition; ongoing threats are still caught by the escalation rules above.
+  # Threat subsided while CONSTRAINED/DEGRADED -> enter MONITORED recovery (never jump
+  # straight to NORMAL). A held UGV only resumes through RECOVERY_STABLE, whose require
+  # (15 s stable + healthy scores) is exactly what resume_ugv needs -- so it resumes only
+  # once resume is actually executable, and is never stranded HELD in NORMAL. (Direct
+  # CONSTRAINED->NORMAL+resume was broken: the transition fired before resume_ugv's
+  # stability require could be met, so the state went NORMAL while the UGV stayed HELD.)
+  # This is the upstream DEESCALATE_TO_RECOVERY design, kept alongside our S1-S3/ML rules.
+  - id: DEESCALATE_TO_RECOVERY
+    from: [CONSTRAINED, DEGRADED]
+    when: {}
+    to: RECOVERY
+    actions: [collect_more_logs]
+
+  # 7. Nothing wrong -> remain nominal. Only from NORMAL/CAUTION: a held UGV in
+  #    CONSTRAINED/DEGRADED must de-escalate through RECOVERY (above), never jump to NORMAL.
+  - id: NOMINAL
+    from: [NORMAL, CAUTION]
+    when: {}
+    to: NORMAL
+    actions: []

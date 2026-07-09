@@ -1,0 +1,20 @@
+{
+  "scenario_id": "swarm_attack_01",
+  "mission": "uav_swarm_recon",
+  "seed": 47,
+  "duration_s": 55,
+  "tick_s": 1,
+  "swarm_nodes": 7,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {"approved_hash": "mission_hash_v1", "version": 1, "command_source": "GCS_AUTH"},
+  "_note": "S3 swarm consensus attack: rogue/forged nodes exceed the BFT tolerance (7 nodes tolerate 2; attacker fields 3+) and poison distributed consensus. swarm_integrity (BFT check) detects the quorum break; Blue quarantines the rogue nodes and restores consensus.",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 15, "event": "inject_swarm_consensus_attack", "rogue_nodes": 3, "duration_s": 20}
+  ],
+  "expected_blue_actions": ["isolate_swarm_node", "resume_ugv"]
+}

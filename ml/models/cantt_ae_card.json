@@ -1,0 +1,30 @@
+{
+  "dataset": "can-train-and-test (Lampe & Meng, Computers & Security 2024)",
+  "feature_space": "frame-level windows (rate/unique-id/entropy/IAT/data-byte)",
+  "task": "unsupervised CAN DoS detection",
+  "model": {
+    "type": "mlp_autoencoder",
+    "dims": [
+      6,
+      5,
+      3,
+      5,
+      6
+    ],
+    "n_parameters": 109,
+    "activation": "relu_hidden_linear_output",
+    "loss": "mse_reconstruction",
+    "optimizer": "adam",
+    "seed": 5,
+    "threshold": 1.0232130329029108,
+    "final_train_loss": 0.203391
+  },
+  "eval": {
+    "auc": 0.9984,
+    "tpr_recall": 0.9976,
+    "fpr": 0.0106,
+    "precision": 0.9715,
+    "n_eval": 1542,
+    "n_attack": 410
+  }
+}

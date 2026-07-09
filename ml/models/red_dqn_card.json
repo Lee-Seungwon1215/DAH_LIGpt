@@ -1,0 +1,25 @@
+{
+  "type": "dqn_red (deep Q-network, experience replay + target net)",
+  "state": "continuous 7-dim trust scores ['pnt_trust', 'c2_resilience', 'route_integrity', 'sensor_consistency', 'bus_integrity', 'link_security', 'swarm_integrity']",
+  "actions": 15,
+  "model": {
+    "type": "mlp_q_network",
+    "dims": [
+      7,
+      32,
+      15
+    ],
+    "n_parameters": 751,
+    "activation": "relu_hidden_linear_output"
+  },
+  "training_return_by_phase": [
+    3691.8,
+    3747.0,
+    3779.7,
+    3804.7,
+    3853.7,
+    3901.9
+  ],
+  "deep_return": 3975.0,
+  "random_return": 3256.4
+}

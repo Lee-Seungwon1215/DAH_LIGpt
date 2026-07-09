@@ -1,0 +1,22 @@
+{
+  "scenario_id": "link_attack_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 43,
+  "duration_s": 60,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {"approved_hash": "mission_hash_v1", "version": 1, "command_source": "GCS_AUTH"},
+  "_note": "S2/S3 RF+comms link attack: broadband RF jamming (SNR collapse) + WiFi deauth/rogue-AP takeover + LTE/5G cell spoof + unsigned MAVLink injection. link_security detects each; Blue frequency-hops/re-associates and recovers.",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 12, "event": "inject_rf_jamming", "target_rssi_dbm": -95.0, "noise_rise_db": 30.0, "duration_s": 18},
+    {"t": 14, "event": "inject_wifi_deauth", "deauth_rate_hz": 8.0, "duration_s": 16},
+    {"t": 16, "event": "inject_lte_spoof", "duration_s": 14},
+    {"t": 18, "event": "inject_mavlink_injection", "unsigned_ratio": 0.5, "duration_s": 12}
+  ],
+  "expected_blue_actions": ["switch_frequency", "resume_ugv"]
+}

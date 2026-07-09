@@ -1,0 +1,19 @@
+{
+  "scenario_id": "stealth_can_01",
+  "mission": "uav_route_recon_for_ugv",
+  "seed": 53,
+  "duration_s": 55,
+  "tick_s": 1,
+  "waypoints": [
+    {"id": 0, "x": 0, "y": 0, "z": 80},
+    {"id": 1, "x": 100, "y": 20, "z": 80},
+    {"id": 2, "x": 200, "y": 50, "z": 80}
+  ],
+  "mission_plan": {"approved_hash": "mission_hash_v1", "version": 1, "command_source": "GCS_AUTH"},
+  "_note": "Sub-threshold CAN manipulation: mild message-rate rise to ~150 Hz keeps bus_integrity > 80 (rule IDS silent), but shifts the joint distribution the CAN autoencoder learned, so the real NN flags it. Demonstrates the neural detector catching what fixed CAN thresholds miss.",
+  "timeline": [
+    {"t": 0, "event": "mission_start"},
+    {"t": 15, "event": "inject_stealth_can", "target_rate": 150.0, "duration_s": 25}
+  ],
+  "expected_blue_actions": ["collect_more_logs"]
+}

@@ -38,8 +38,6 @@ waypoint(mission hash) mismatch / CAN·RF·swarm / **stealth sub-threshold 위�
 **③ 거버넌스 게이트 (F3, governable autonomy)** (`demo.py scenarios/critical_no_recovery.json`)
 복구 불가 위험에서 고위험 `safe_return`을 자동 실행하지 않고 **운용자 승인 대기(PENDING)** 로 보류, 그사이 `hold_ugv`로 make-safe 합니다.
 
-> 에이전트 역할·협력 구조·기술스택 다이어그램: [docs/architecture.html](docs/architecture.html) (브라우저로 열기).
-
 ## 빠른 시작 (데모)
 
 ```bash
@@ -281,4 +279,3 @@ python3 -m venv .venv
 - [docs/STANDARDS.md](docs/STANDARDS.md) — **표준 매핑 + 설계 근거** (왜 결정론 제어·ML 자문·human-on-the-loop 인가; DO-178C/NIST/DoD 인용)
 - [docs/SPEC.md](docs/SPEC.md) — 데이터 모델 / scoring / policy / evidence / **ML detector / F3 gate** 스펙
 - [docs/SAFETY.md](docs/SAFETY.md) — 안전 범위와 구현 제외 항목
-- [docs/architecture.html](docs/architecture.html) — 에이전트 역할·협력 구조·기술스택 다이어그램 (브라우저로 열기)

@@ -1,5 +1,7 @@
 # AI Agent 기반 UAV-UGV 경로정찰 임무보증 Mock Simulator
 
+> 📦 **GitHub**: https://github.com/Lee-Seungwon1215/DAH_LIGpt   ·   팀 LIGpt
+
 UAV가 UGV의 이동 예정 경로를 먼저 정찰하는 동안 **Red Agent**가 PNT drift / C2 latency·loss /
 waypoint(mission hash) mismatch / CAN·RF·swarm / **stealth sub-threshold 위협**을 주입하고,
 **Blue Agent**(Observer → **규칙 + 실제 신경망 이상탐지** → Policy Engine → Defense → **Governance Gate**)가

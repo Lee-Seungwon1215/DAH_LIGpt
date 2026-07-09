@@ -23,24 +23,20 @@ waypoint(mission hash) mismatch / CAN·RF·swarm / **stealth sub-threshold 위�
 > 실제 RF 재밍·GPS/GNSS 신호 송출·외부 네트워크 공격·실물 기체 제어는 **구현하지 않습니다.** 모든 공격은
 > Mock Simulator 내부 JSON 상태 필드 변경으로만 모사합니다([docs/SAFETY.md](docs/SAFETY.md)).
 
-## 데모 미리보기 (터미널 녹화)
+## 데모
 
-아래는 `demo.py` 실행 화면을 그대로 녹화한 것입니다. 직접 재현하려면 [빠른 시작](#빠른-시작-데모) 참조.
+**🎬 전체 데모 영상 (내레이션·자막 포함): https://youtu.be/k0Bwk0djzWA**
+
+`demo.py` 실행 화면을 tick 단위로 녹화한 것으로, 세 시나리오를 다룹니다. 직접 재현하려면 [빠른 시작](#빠른-시작-데모) 참조.
 
 **① 복합 공격 — 탐지 → 대응 → 복구** (`demo.py scenarios/combined_attack.json`)
 정상 순항 중 GPS 스푸핑이 주입되면 신경망 이상점수가 급등(0.04→66.79)하며 `NORMAL→CAUTION` 전이, 자동 대응이 이어집니다.
 
-![복합 공격 공방 데모](docs/demo_combined_attack.gif)
-
 **② 회피형 AI 공방 (AI-vs-AI)** (`demo.py --evade scenarios/combined_attack.json`)
 학습형 Red가 blue 탐지를 보고 값을 문턱 밑으로 변조해 회피 — GPS·CAN에선 회피 성공, 안정 채널(C2·RF·센서)에선 즉시 탐지. 방어의 가치는 '무적'이 아니라 **공격 비용↑ + 회복력**임을 정직하게 보여줍니다.
 
-![회피형 AI 공방](docs/demo_evasion_aivsai.gif)
-
 **③ 거버넌스 게이트 (F3, governable autonomy)** (`demo.py scenarios/critical_no_recovery.json`)
 복구 불가 위험에서 고위험 `safe_return`을 자동 실행하지 않고 **운용자 승인 대기(PENDING)** 로 보류, 그사이 `hold_ugv`로 make-safe 합니다.
-
-![거버넌스 게이트 F3](docs/demo_governance_gate_f3.gif)
 
 > 에이전트 역할·협력 구조·기술스택 다이어그램: [docs/architecture.html](docs/architecture.html) (브라우저로 열기).
 

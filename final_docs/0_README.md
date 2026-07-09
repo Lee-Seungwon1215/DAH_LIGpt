@@ -9,7 +9,7 @@
 | [3_모델.md](3_모델.md) | **사용한 모델** — 자체 학습 신경망·강화학습 정책(다운로드 아님) + Claude(추론 API, 자문) |
 | [4_기능정리.md](4_기능정리.md) | **최종 기능 정리** — 탐지·공격·방어·설명·증거·데모 전 계층 요약 |
 
-> 상세 변경 근거·설계 결정은 `../docs/CHANGES.md`, 표준 매핑은 `../docs/TRACEABILITY.md`·`STANDARDS.md` 참조.
+> 설계 근거·표준 매핑은 `../docs/STANDARDS.md`·`../docs/TRACEABILITY.md` 참조.
 
 ## 한 줄 요약
 

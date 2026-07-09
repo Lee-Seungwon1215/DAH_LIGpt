@@ -32,5 +32,11 @@ results/*
 DAH2026_*.pdf
 DAH2026_*.docx
 
-# Original AI "vibe coding" work-order (development-process memo, not product docs)
+# Development-process memos (not product docs; design rationale lives in
+# STANDARDS.md / TRACEABILITY.md). Kept locally, excluded from the repo.
 docs/vibe_coding_guide.md
+docs/CHANGES.md
+
+# Stray tool scratch output (not part of the project)
+tmp/
+docs/genspark_*.json

@@ -279,7 +279,6 @@ python3 -m venv .venv
 ## 문서
 
 - **[final_docs/](final_docs/)** — **사람 눈높이 정리본**: 시나리오(공격자·방어자가 뭘 하나)·사용 데이터·사용 모델·기능 정리
-- [docs/CHANGES.md](docs/CHANGES.md) — **변경 기록**: 최초 커밋(결정론 mock) 이후 뭘·왜·어떻게 바꿨는지 (기능 중심)
 - [docs/TRACEABILITY.md](docs/TRACEABILITY.md) — **위협→방어→AI에이전트→증거 추적성 매트릭스** (ATT&CK/ATLAS/D3FEND/EMB3D/SPARTA 매핑)
 - [docs/STANDARDS.md](docs/STANDARDS.md) — **표준 매핑 + 설계 근거** (왜 결정론 제어·ML 자문·human-on-the-loop 인가; DO-178C/NIST/DoD 인용)
 - [docs/SPEC.md](docs/SPEC.md) — 데이터 모델 / scoring / policy / evidence / **ML detector / F3 gate** 스펙
